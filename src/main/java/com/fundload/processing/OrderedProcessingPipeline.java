@@ -40,6 +40,7 @@ public final class OrderedProcessingPipeline implements AutoCloseable {
     private final AtomicReference<Throwable> firstFailure = new AtomicReference<>();
     private final AtomicInteger inFlight = new AtomicInteger();
     private final AtomicInteger maximumInFlight = new AtomicInteger();
+    private final AtomicInteger maximumQueueDepth = new AtomicInteger();
     private final AtomicBoolean inputFinished = new AtomicBoolean();
     private final AtomicBoolean finishCalled = new AtomicBoolean();
     private final Thread resultThread;
@@ -105,6 +106,7 @@ public final class OrderedProcessingPipeline implements AutoCloseable {
                 throw new IllegalStateException("Cannot submit after input is finished");
             }
             pending.addLast(new PendingResult(sequence, future));
+            maximumQueueDepth.accumulateAndGet(pending.size(), Math::max);
             queueMonitor.notifyAll();
         }
     }
@@ -148,6 +150,10 @@ public final class OrderedProcessingPipeline implements AutoCloseable {
 
     public int maximumInFlightCount() {
         return maximumInFlight.get();
+    }
+
+    public int maximumQueueDepth() {
+        return maximumQueueDepth.get();
     }
 
     @Override

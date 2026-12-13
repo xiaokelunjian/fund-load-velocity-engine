@@ -85,7 +85,9 @@ Implementation verification: `OrderedProcessingPipeline` uses one producer, fixe
 
 ## 4. ADR-005: CLI adapter
 
-Picocli integrated with Spring Boot, non-web application. CLI argument contract and exit codes are in SPEC.md. Use `--input`, `--output`, `--workers`, `--max-in-flight`, help and version; support stdin via `--input -`. Defaults: stdout, 1 worker, 256 in-flight. Config precedence: explicit CLI processing flags override validated Spring settings, which override defaults. Help/version should not open files or initialize database processing. Validate paths before processing; use atomic create-new semantics for output to avoid accidental overwrite. Disable Spring banner and route all logs/summaries to stderr. Resource ownership: do not close stdin/stdout. No interactive shell, resume, overwrite, REST or administrative command in v1.
+Picocli integrated with Spring Boot, non-web application. CLI argument contract and exit codes are in SPEC.md. Use `--input`, `--output`, `--workers`, `--max-in-flight`, help and version; support stdin via `--input -`. Defaults: stdout, 1 worker, 256 in-flight. Help/version should not open files or initialize database processing. Validate paths before processing; create output with `CREATE_NEW` to avoid accidental overwrite. Disable Spring banner and route all logs/summaries to stderr. Resource ownership: do not close stdin/stdout. No interactive shell, resume, overwrite, REST or administrative command in v1.
+
+Implementation verification: the CLI streams UTF-8 JSON Lines, validates required field types, money and offset timestamp syntax, duplicate JSON-key rejection and global timestamp ordering. It emits only accepted/declined decisions in input order, writes diagnostics and summary to stderr, preserves standard stream ownership, and implements exit codes 0–3. Help/version return before Spring startup. CLI tests cover invalid arguments and paths, stdout/file output, malformed data, timestamp regression, duplicate/zero accounting and output failure classification. The executable JAR smoke test emitted one JSON decision on stdout and startup logs plus summary on stderr. Worker and in-flight counts currently use Picocli defaults (1 and 256) with CLI overrides; they are not separate Spring properties.
 
 ## 5. ADR-006: Money and domain objects
 
@@ -132,7 +134,7 @@ Separate decision persistence and delivery. CDC (e.g., Debezium reading committe
 
 ## 10. ADR-015: Build and project organization
 
-Java 21 LTS; Spring Boot 4.2.0; Maven 3.10.3 with pinned Maven Wrapper. Use GA releases only and Spring Boot dependency management wherever available. The wrapper distribution and managed Spring Boot dependencies have resolved, and `clean verify` has passed for the bootstrap, domain, persistence and processing layers (40 tests). Use Picocli 4.7.7; pin its resolved version. Do not silently substitute versions if dependencies fail. Official references: https://docs.spring.io/spring-boot/system-requirements.html and https://maven.apache.org/download.cgi.
+Java 21 LTS; Spring Boot 4.2.0; Maven 3.10.3 with pinned Maven Wrapper. Use GA releases only and Spring Boot dependency management wherever available. The wrapper distribution and managed Spring Boot dependencies have resolved; the latest `clean verify` passed all 53 tests, including CLI coverage. Use Picocli 4.7.7; pin its resolved version. Do not silently substitute versions if dependencies fail. Official references: https://docs.spring.io/spring-boot/system-requirements.html and https://maven.apache.org/download.cgi.
 
 Single executable JAR, standard Maven layout. Dependencies: `spring-boot-starter-jdbc`, `spring-boot-starter-json`, `spring-boot-starter-flyway`, H2, Picocli 4.7.7, and `spring-boot-starter-test` with versions managed by Spring Boot where available. No Hibernate/JPA, web server, Spring Batch, Lombok, MapStruct or Reactor.
 

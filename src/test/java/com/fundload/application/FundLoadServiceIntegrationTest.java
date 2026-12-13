@@ -6,6 +6,7 @@ import com.fundload.domain.RuleViolation;
 import com.fundload.domain.VelocityLimits;
 import com.fundload.domain.VelocitySnapshot;
 import com.fundload.domain.VelocityWindow;
+import com.fundload.processing.OrderedProcessingPipeline;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +21,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -165,6 +167,23 @@ class FundLoadServiceIntegrationTest {
                 VALUES ('c1', 'id', 100, TIMESTAMP WITH TIME ZONE '2024-05-08 10:00:00+00:00', TRUE,
                         TIMESTAMP WITH TIME ZONE '2024-05-08 10:00:00+00:00')
                 """).update());
+    }
+
+    @Test
+    void partitionedConcurrentSubmissionCannotExceedSameCustomerLimits() {
+        List<ProcessingResult> results = new CopyOnWriteArrayList<>();
+        try (OrderedProcessingPipeline pipeline = new OrderedProcessingPipeline(
+                service, 4, 8, (sequence, result) -> results.add(result))) {
+            for (int i = 0; i < 10; i++) {
+                pipeline.submit(i + 1L, new LoadRequest("load-" + i, "same-customer",
+                        Money.parseDollars("$100.00"), Instant.parse("2024-05-08T10:00:00Z").plusSeconds(i)));
+            }
+            pipeline.finish();
+        }
+
+        assertEquals(3, results.stream().filter(result -> result.outcome() == ProcessingResult.Outcome.ACCEPTED).count());
+        assertEquals(7, results.stream().filter(result -> result.outcome() == ProcessingResult.Outcome.DECLINED).count());
+        assertEquals(3L, scalarLong("SELECT COUNT(*) FROM fund_loads WHERE customer_id = 'same-customer' AND accepted = TRUE"));
     }
 
     @Test

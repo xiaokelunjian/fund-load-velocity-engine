@@ -7,7 +7,7 @@ import java.util.Objects;
 
 /** Keeps zero-value no-ops outside the persistence transaction. */
 @Service
-public class FundLoadService {
+public class FundLoadService implements LoadProcessor {
 
     private final TransactionalFundLoadProcessor processor;
 
@@ -15,6 +15,7 @@ public class FundLoadService {
         this.processor = Objects.requireNonNull(processor, "processor");
     }
 
+    @Override
     public ProcessingResult process(LoadRequest request) {
         Objects.requireNonNull(request, "request");
         if (request.isZeroAmount()) {

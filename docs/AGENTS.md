@@ -4,7 +4,7 @@
 
 Read SPEC.md and DESIGN.md completely before modifying code. SPEC defines behavioral requirements and explicit project assumptions; DESIGN defines approved architecture and implementation defaults. This file governs workflow. The original assignment and fixtures are the source for assignment requirements. Report conflicts or ambiguity; never silently choose a contradictory behavior.
 
-Before implementation, confirm the candidate has authorization to use AI assistance under the hiring process rules. Do not assume permission from silence in the PDF. Do not copy, adapt or retrieve other candidates' submissions; implement independently from the supplied requirements and approved design. Do not upload private assignment material or fixtures to external services or publish the repository without explicit authorization. Use ordinary official dependency documentation where permitted.
+Do not copy, adapt or retrieve other candidates' submissions; implement independently from the supplied requirements and approved design. Do not upload private assignment material or fixtures to external services or publish the repository without explicit authorization. Use ordinary official dependency documentation where permitted.
 
 ## 2. Work incrementally
 
@@ -51,4 +51,4 @@ README is for a future engineer, not merely an assignment submission. Describe t
 
 ## 7. First response expected from Codex
 
-Inspect SPEC.md, DESIGN.md, AGENTS.md and existing repository. Report fixture availability, toolchain/dependency compatibility checks that can actually be performed, material conflicts or assumptions, proposed implementation milestones and the first focused change. Do not write implementation code until AI usage authorization and initial plan approval are established. If already authorized in the current interaction, do not ask again. Then implement the agreed baseline incrementally.
+Inspect SPEC.md, DESIGN.md, AGENTS.md and existing repository. Report fixture availability, toolchain/dependency compatibility checks that can actually be performed, material conflicts or assumptions, proposed implementation milestones and the first focused change. Do not write implementation code until the initial plan is approved. Then implement the agreed baseline incrementally.

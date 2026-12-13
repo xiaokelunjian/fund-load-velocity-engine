@@ -1,6 +1,6 @@
 # Fund Load Velocity Engine — Technical Design
 
-Status: agreed design direction with concrete implementation defaults, 2026-12-13. SPEC.md controls behavior. This is a design, not an assertion that implementation or tests have passed.
+Status: agreed implementation baseline, 2026-12-13. SPEC.md controls behavior. The verification notes below record only the build and tests actually run so far; they are not a claim of overall completion.
 
 ## 1. Architecture and scope
 
@@ -42,6 +42,8 @@ CREATE INDEX idx_fund_loads_velocity
 ```
 
 Use Flyway migration V1; verify actual H2 DDL and timestamp mapping. Choose documented identifier bounds only if justified; do not truncate IDs. Preserve full normalized positive request fields and decision, not necessarily raw JSON bytes. Zero and duplicate requests have no row. Decline reasons are available for metrics; separate persisted reasons are deferred. Database lifetime spans the entire run; do not accidentally recreate it between connections. H2 process termination loses state.
+
+Implementation verification: Flyway V1 has been applied successfully on Boot-managed H2 2.5.252. The database-backed tests verify the table, velocity index, timestamp window queries, exact aggregate conversion, uniqueness and transaction rollback. Flyway still emits a non-fatal warning that H2 2.5.252 is newer than its verified H2 2.3.232. Keep Boot-managed versions unless later migration tests expose an incompatibility; this warning is not itself evidence of a failure.
 
 ### Aggregate snapshot
 
@@ -128,9 +130,9 @@ Separate decision persistence and delivery. CDC (e.g., Debezium reading committe
 
 ## 10. ADR-015: Build and project organization
 
-Java 21 LTS; Spring Boot 4.2.0; Maven 3.10.3 with pinned Maven Wrapper. Use GA releases only and Spring Boot dependency management wherever available. Verify exact artifact resolution and compatibility in first build (versions checked against official documentation 2026-12-13, not built yet). Use latest compatible stable Picocli; pin its resolved version. Do not silently substitute versions if dependencies fail. Official references: https://docs.spring.io/spring-boot/system-requirements.html and https://maven.apache.org/download.cgi.
+Java 21 LTS; Spring Boot 4.2.0; Maven 3.10.3 with pinned Maven Wrapper. Use GA releases only and Spring Boot dependency management wherever available. The wrapper distribution and managed Spring Boot dependencies have resolved, and `clean verify` has passed for the bootstrap and database/domain layers. Use Picocli 4.7.7; pin its resolved version. Do not silently substitute versions if dependencies fail. Official references: https://docs.spring.io/spring-boot/system-requirements.html and https://maven.apache.org/download.cgi.
 
-Single executable JAR, standard Maven layout. Dependencies: Boot JDBC and JSON support, H2, Flyway, Picocli, Boot test/JUnit; verify exact starter names with selected Boot version. No Hibernate/JPA, web server, Spring Batch, Lombok, MapStruct or Reactor.
+Single executable JAR, standard Maven layout. Dependencies: `spring-boot-starter-jdbc`, `spring-boot-starter-json`, `spring-boot-starter-flyway`, H2, Picocli 4.7.7, and `spring-boot-starter-test` with versions managed by Spring Boot where available. No Hibernate/JPA, web server, Spring Batch, Lombok, MapStruct or Reactor.
 
 ```text
 fund-load-engine/

@@ -1,0 +1,10 @@
+spring:
+  main:
+    web-application-type: none
+  flyway:
+    enabled: true
+
+velocity:
+  daily-amount-limit-cents: 500000
+  weekly-amount-limit-cents: 2000000
+  daily-count-limit: 3
